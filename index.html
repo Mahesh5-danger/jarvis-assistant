@@ -215,7 +215,8 @@ async function sendMessage() {
         ).join("\n\n");
 
     } catch (error) {
-      reply = "Sorry, I could not retrieve the latest news.";
+  console.error("JARVIS News Error:", error);
+  reply = "News error: " + error.message;
     }
   } else
 
