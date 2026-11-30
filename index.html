@@ -135,26 +135,33 @@ function addMessage(text, type) {
   chat.scrollTop = chat.scrollHeight;
 }
 
+
 function speak(text) {
   if (!("speechSynthesis" in window)) return;
 
   speechSynthesis.cancel();
 
-  const voice = new SpeechSynthesisUtterance(text);
-  voice.rate = 1;
+  const voices = speechSynthesis.getVoices();
 
-  voice.onend = () => {
-    if (voiceMode && !activeRecognition) {
-      listen();
-    }
-  };
+  // Choose Telugu or English voice automatically
+  const teluguPattern = /[\u0C00-\u0C7F]/;
+  const language = teluguPattern.test(text) ? "te-IN" : "en-IN";
 
-  voice.onerror = () => {
-    if (!voiceMode) return;
-  };
+  const selectedVoice =
+    voices.find(v => v.lang.toLowerCase() === language.toLowerCase()) ||
+    voices.find(v => v.lang.toLowerCase().startsWith(language.slice(0, 2)));
 
-  speechSynthesis.speak(voice);
- }
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = language;
+  utterance.rate = 0.95;
+
+  if (selectedVoice) {
+    utterance.voice = selectedVoice;
+  }
+
+  speechSynthesis.speak(utterance);
+}
+
 
 function toggleVoiceMode() {
   const button = document.getElementById("voiceMode");
