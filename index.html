@@ -229,7 +229,10 @@ if (
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error("News request failed");
+  const errorDetails = await response.text();
+  throw new Error(
+    "HTTP " + response.status + ": " + errorDetails
+  );
     }
 
     if (!data.articles || data.articles.length === 0) {
