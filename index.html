@@ -187,6 +187,38 @@ async function sendMessage() {
 
   let reply = "";
   const command = text.toLowerCase();
+ 
+  if (
+    command.includes("news") ||
+    command.includes("latest ai") ||
+    command.includes("latest artificial intelligence")
+  ) {
+    try {
+      const topic = command.includes("ai") ||
+        command.includes("artificial intelligence")
+        ? "artificial intelligence"
+        : "India";
+
+      const response = await fetch(
+        "https://jarvis-ai-backend-vc5c.onrender.com/news?topic=" +
+        encodeURIComponent(topic)
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) throw new Error("News request failed");
+
+      reply = "Here are the latest " + topic + " news updates:\n\n" +
+        data.articles.slice(0, 3).map((article, index) =>
+          (index + 1) + ". " + article.title +
+          "\nSource: " + article.url
+        ).join("\n\n");
+
+    } catch (error) {
+      reply = "Sorry, I could not retrieve the latest news.";
+    }
+  } else
+
 
   if (command.includes("time")) {
     reply = "The time is " + new Date().toLocaleTimeString();
