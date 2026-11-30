@@ -195,37 +195,59 @@ async function sendMessage() {
   let reply = "";
   const command = text.toLowerCase();
  
-  if (
-    command.includes("news") ||
-    command.includes("latest ai") ||
-    command.includes("latest artificial intelligence")
-  ) {
-    try {
-      const topic = command.includes("ai") ||
-        command.includes("artificial intelligence")
-        ? "artificial intelligence"
-        : "India";
+ 
+if (
+  command.includes("news") ||
+  command.includes("latest ai") ||
+  command.includes("latest artificial intelligence") ||
+  command.includes("technology updates")
+) {
+  try {
+    let topic = "India";
 
-      const response = await fetch(
-        "https://jarvis-ai-backend-vc5c.onrender.com/news?topic=" +
-        encodeURIComponent(topic)
-      );
+    if (
+      command.includes("ai") ||
+      command.includes("artificial intelligence")
+    ) {
+      topic = "artificial intelligence";
+    } else if (
+      command.includes("technology") ||
+      command.includes("tech")
+    ) {
+      topic = "technology";
+    } else if (command.includes("science")) {
+      topic = "science";
+    } else if (command.includes("business")) {
+      topic = "business";
+    }
 
-      const data = await response.json();
+    const response = await fetch(
+      "https://jarvis-ai-backend-vc5c.onrender.com/news?topic=" +
+      encodeURIComponent(topic)
+    );
 
-      if (!response.ok) throw new Error("News request failed");
+    const data = await response.json();
 
-      reply = "Here are the latest " + topic + " news updates:\n\n" +
-        data.articles.slice(0, 3).map((article, index) =>
+    if (!response.ok) {
+      throw new Error("News request failed");
+    }
+
+    if (!data.articles || data.articles.length === 0) {
+      reply = "No news articles are available right now.";
+    } else {
+      reply = "Latest " + topic + " news:\n\n" +
+        data.articles.slice(0, 5).map((article, index) =>
           (index + 1) + ". " + article.title +
           "\nSource: " + article.url
         ).join("\n\n");
-
-    } catch (error) {
-  console.error("JARVIS News Error:", error);
-  reply = "News error: " + error.message;
     }
-  } else
+
+  } catch (error) {
+    console.error("JARVIS News Error:", error);
+    reply = "I cannot retrieve live news right now. Please try again.";
+  }
+}
+ else
 
 
   if (command.includes("time")) {
