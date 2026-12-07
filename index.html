@@ -137,30 +137,60 @@ function addMessage(text, type) {
 
 
 function speak(text) {
-  if (!("speechSynthesis" in window)) return;
+  if (!("speechSynthesis" in window)) {
+    document.getElementById("status").textContent =
+      "SPEECH NOT SUPPORTED";
+    return;
+  }
 
   speechSynthesis.cancel();
 
-  const voices = speechSynthesis.getVoices();
+  const utterance = new SpeechSynthesisUtterance(text);
 
-  // Choose Telugu or English voice automatically
   const teluguPattern = /[\u0C00-\u0C7F]/;
   const language = teluguPattern.test(text) ? "te-IN" : "en-IN";
 
-  const selectedVoice =
-    voices.find(v => v.lang.toLowerCase() === language.toLowerCase()) ||
-    voices.find(v => v.lang.toLowerCase().startsWith(language.slice(0, 2)));
-
-  const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = language;
-  utterance.rate = 0.95;
+  utterance.rate = 0.9;
+  utterance.pitch = 1;
 
-  if (selectedVoice) {
-    utterance.voice = selectedVoice;
+  function selectVoice() {
+    const voices = speechSynthesis.getVoices();
+
+    const selectedVoice =
+      voices.find(v => v.lang.toLowerCase() === language.toLowerCase()) ||
+      voices.find(v =>
+        v.lang.toLowerCase().startsWith(language.slice(0, 2))
+      );
+
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+    }
+
+    speechSynthesis.speak(utterance);
   }
 
-  speechSynthesis.speak(utterance);
+  const voices = speechSynthesis.getVoices();
+
+  if (voices.length > 0) {
+    selectVoice();
+  } else {
+    speechSynthesis.onvoiceschanged = () => {
+      speechSynthesis.onvoiceschanged = null;
+      selectVoice();
+    };
+
+    setTimeout(() => {
+      if (speechSynthesis.speaking ||
+          speechSynthesis.pending) return;
+
+      speechSynthesis.onvoiceschanged = null;
+      selectVoice();
+    }, 1000);
+  }
 }
+
+
 
 
 function toggleVoiceMode() {
