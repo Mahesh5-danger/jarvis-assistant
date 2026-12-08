@@ -400,7 +400,7 @@ function listen() {
 
   const recognition = new SpeechRecognition();
   activeRecognition = recognition;
-  recognition.lang = "en-IN";
+  recognition.lang = "te-IN";
 
   recognition.onstart = () => {
     document.getElementById("status").textContent = "LISTENING...";
