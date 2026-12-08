@@ -135,7 +135,25 @@ function addMessage(text, type) {
   chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
 }
+function rememberUserName(text) {
+  const patterns = [
+    /my name is\s+([a-zA-Z]+)/i,
+    /నా పేరు\s+([^\s,.!?]+)/,
+    /నేను\s+([^\s,.!?]+)\s+అని/
+  ];
 
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+
+    if (match) {
+      jarvisName = match[1];
+      localStorage.setItem("jarvisName", jarvisName);
+      return true;
+    }
+  }
+
+  return false;
+}
 
 function speak(text) {
   if (!("speechSynthesis" in window)) {
@@ -225,6 +243,7 @@ function toggleVoiceMode() {
 
   let reply = "";
   const command = text.toLowerCase();
+  const nameSaved = rememberUserName(text);
 
   if (command.startsWith("search ") || command.startsWith("look up ")) {
     const query = text.replace(/^(search|look up)\s+/i, "").trim();
@@ -378,8 +397,12 @@ function toggleVoiceMode() {
     }
   }
 
-  addMessage("JARVIS: " + reply, "jarvis");
-  speak(reply);
+  if (nameSaved) {
+  reply = "Nice to meet you, " + jarvisName + "! I will remember your name.";
+}
+
+addMessage("JARVIS: " + reply, "jarvis");
+speak(reply);
  }
 
 
