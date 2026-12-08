@@ -244,6 +244,16 @@ function toggleVoiceMode() {
   let reply = "";
   const command = text.toLowerCase();
   const nameSaved = rememberUserName(text);
+  if (
+  !nameSaved &&
+  jarvisName &&
+  /(what is my name|who am i|నా పేరు ఏంటి|నా పేరు ఏమిటి|నేను ఎవరు)/i.test(text)
+) {
+  reply = "Your name is " + jarvisName + ". Nice to talk with you again!";
+  addMessage("JARVIS: " + reply, "jarvis");
+  speak(reply);
+  return;
+  }
 
   if (command.startsWith("search ") || command.startsWith("look up ")) {
     const query = text.replace(/^(search|look up)\s+/i, "").trim();
