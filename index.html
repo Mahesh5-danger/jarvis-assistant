@@ -135,18 +135,30 @@ function addMessage(text, type) {
   chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
 }
+
 function rememberUserName(text) {
   const patterns = [
     /my name is\s+([a-zA-Z]+)/i,
     /నా పేరు\s+([^\s,.!?]+)/,
-    /నేను\s+([^\s,.!?]+)\s+అని/
+    /నేను\s+([^\s,.!?]+)\s+అని పిలుస్తారు/
   ];
 
   for (const pattern of patterns) {
     const match = text.match(pattern);
 
     if (match) {
-      jarvisName = match[1];
+      const name = match[1].trim();
+
+      const invalidNames = [
+        "ఏంటి", "ఏమిటి", "ఎవరు",
+        "is", "am", "are", "the", "what", "who"
+      ];
+
+      if (invalidNames.includes(name.toLowerCase())) {
+        return false;
+      }
+
+      jarvisName = name;
       localStorage.setItem("jarvisName", jarvisName);
       return true;
     }
@@ -154,6 +166,7 @@ function rememberUserName(text) {
 
   return false;
 }
+
 
 function speak(text) {
   if (!("speechSynthesis" in window)) {
