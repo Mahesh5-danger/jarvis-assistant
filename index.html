@@ -126,6 +126,7 @@ const chat = document.getElementById("chat");
 let voiceMode = false;
  let conversationMemory = [];
 let activeRecognition = null;
+ let jarvisName = localStorage.getItem("jarvisName") || "";
 
 function addMessage(text, type) {
   const div = document.createElement("div");
